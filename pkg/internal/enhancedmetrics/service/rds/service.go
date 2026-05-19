@@ -16,6 +16,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -113,7 +114,9 @@ func (s *RDS) GetMetrics(ctx context.Context, logger *slog.Logger, resources []*
 
 	dbInstances := make([]string, 0, len(resources))
 	for _, resource := range resources {
-		dbInstances = append(dbInstances, resource.ARN)
+		if strings.Contains(resource.ARN, ":db:") {
+			dbInstances = append(dbInstances, resource.ARN)
+		}
 	}
 
 	data, err := s.loadMetricsMetadata(
